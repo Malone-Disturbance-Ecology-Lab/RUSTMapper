@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' blob:; object-src 'none'; base-uri 'none'">
+  <title>RUSTMapper | Masked risk downloads</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header><strong>RUSTMapper</strong><span>Western U.S. white pine blister rust</span></header>
+  <main>
+    <section class="intro">
+      <h1>Download masked risk</h1>
+      <p>Download annual risk layers within 50 km of the mapped High-5 pine range. Add a suitability mask to restrict the download to your area. Your file is processed in this browser.</p>
+    </section>
+    <div class="workspace">
+      <form id="export-form">
+        <fieldset>
+          <legend>Risk layers</legend>
+          <div class="pair">
+            <label>Climate scenario<select name="scenario" id="scenario">
+              <option value="current">Current</option><option value="rcp45">RCP4.5</option><option value="rcp85">RCP8.5</option>
+            </select></label>
+            <label>Risk model<select name="model">
+              <option value="est">Established</option><option value="inv">Invading</option>
+            </select></label>
+          </div>
+          <div class="pair">
+            <label>Start year<select name="start" id="start"></select></label>
+            <label>End year<select name="end" id="end"></select></label>
+          </div>
+          <p class="hint" id="years-info"></p>
+        </fieldset>
+        <fieldset>
+          <legend>Suitability mask</legend>
+          <label class="file">Mask file (optional)<input type="file" name="mask" id="mask" accept=".zip,.tif,.tiff"></label>
+          <p class="hint">Use a zipped polygon shapefile or a georeferenced GeoTIFF, up to 25 MiB. A polygon or single raster band applies to all selected years.</p>
+          <div id="raster-fields" hidden>
+            <label>Suitable class value<input type="number" name="suitable_value" value="1" step="any"></label>
+            <label>Annual band years <span class="optional">(optional)</span>
+              <input name="band_years" placeholder="2030, 2031, 2032" aria-describedby="band-help">
+            </label>
+            <p class="hint" id="band-help">For annual masks, use band names such as y2030 or list all band years in file order.</p>
+          </div>
+        </fieldset>
+        <div class="actions">
+          <button type="submit" disabled value="preview" class="secondary">Preview footprint</button>
+          <button type="submit" disabled value="download">Download GeoTIFF</button>
+        </div>
+        <p id="status" role="status" aria-live="polite"></p>
+      </form>
+      <section class="preview" aria-labelledby="preview-title">
+        <h2 id="preview-title">Download footprint</h2>
+        <p class="hint">Downloads are limited to the mapped High-5 range with a 50 km buffer. Risk values stay on the original 3.79 km grid.</p>
+        <div id="map" class="map">
+          <span id="placeholder">Loading the High-5 footprint…</span>
+          <canvas id="footprint" role="img" aria-label="Footprint on the RUSTMapper projection grid" hidden></canvas>
+        </div>
+        <div class="legend"><span><i></i> High-5 footprint</span><span><i></i> Selected download cells</span></div>
+        <p id="counts" aria-live="polite"></p>
+      </section>
+    </div>
+    <section class="preview sources" aria-labelledby="sources-title">
+      <h2 id="sources-title">Data and citations</h2>
+      <details>
+        <summary>Download the original 50 km batches</summary>
+        <p class="hint">Each GeoTIFF contains one band per year on the modeled grid. The 50 km mask is also available as its own GeoTIFF.</p>
+        <ul id="batches"><li><a href="data/high5_range_50km_mask.tif" download>High-5 50 km footprint</a></li></ul>
+      </details>
+      <p>Read the <a href="https://www.nature.com/articles/s43247-026-03301-9">RUSTMapper manuscript</a> for methods and the <a href="https://sparklelmalone.users.earthengine.app/view/region-4-blister-rust-risk-and-refugia">Region 4 viewer</a> for regional risk maps and refugia.</p>
+      <p class="hint">Malone, S.L., A.W. Schoettle, K.S. Burns, H.S. Kearns, J.E. Stewart, M. Newcomb, and C.M. Cleaver. Environmental Data Initiative.</p>
+      <ul>
+        <li><a href="https://doi.org/10.6073/pasta/70d7cd56799fc79668343e48e87bb9ef">White Pine Blister Rust (WPBR) Plot Data from the Western United States, ver 2 (2025)</a></li>
+        <li><a href="https://doi.org/10.6073/pasta/677bc02adfe51760f752494cac74d11e">RustMapper: White Pine Blister Rust Risk in the Western United States, 1980–2023 (2026)</a></li>
+        <li><a href="https://doi.org/10.6073/pasta/0a5a5880cdba8761c3f2de32f4575804">RustMapper: White Pine Blister Rust Risk in the Western United States, 2030–2099, ver 1 (2026)</a></li>
+      </ul>
+      <p class="hint">The EDI citations describe the source publications. The annual bands offered here reflect the repaired model update.</p>
+    </section>
+  </main>
+</body>
+</html>
